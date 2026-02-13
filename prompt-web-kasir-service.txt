@@ -1,0 +1,170 @@
+- Tolong buatkan aplikasi kasir dengan fitur sebagai berikut:
+ 	- Category
+		- Ambil semua kategori
+		- Tambah satu kategori
+		- Update satu kategori
+		- Ambil detail satu kategori
+		- Hapus satu kategori
+ 	- Product
+		- Ambil semua produk
+		- Cari produk berdasarkan nama produk
+		- Tambah satu produk
+		- Update satu produk
+		- Ambil detail satu produk
+		- Hapus satu produk
+ 	- Transaction / Checkout
+		- Checkout transaksi
+ 	- Report
+		- Menampilkan laporan penjualan hari ini
+		- Menampilkan laporan penjualan dengan tanggal tertentu
+	- Authorization
+		- Login menggunakan username dan password
+		- Mendapatkan JWT Token untuk mengakses fitur detail, update, delete, checkout dan report
+		- JWT Token akan dikirimkan ke backend melalui header Authorization: Bearer {token}
+- List Endpoint API yang tersedia:
+	- Auth
+		- POST /api/auth/login
+	- Category
+    	- GET /api/categories
+		- POST /api/categories
+		- PUT /api/categories/{id}
+		- GET /api/categories/{id}
+		- DELETE /api/categories/{id}
+	- Product
+		- GET /api/products
+		- GET /api/products?name=bawang
+		- POST /api/products
+		- PUT /api/products/{id}
+		- GET /api/products/{id}
+		- DELETE /api/products/{id}
+	- Transaction / Checkout
+		- POST /api/transactions/checkout
+	- Report
+		- GET /api/reports/hari-ini
+		- GET /api/reports?start_date=2026-02-04&end_date=2026-02-05 (Default today if start_date and end_date not provided)
+- API bisa di akses di https://kasir-api-service.pandusatrianura.cloud
+- Untuk model data, silakan gunakan struktur berikut:
+
+	type RequestCategory struct {
+		Name        string `json:"name"`
+		Description string `json:"description"`
+	}
+
+	type ResponseCategory struct {
+		ID          int64     `json:"id"`
+		Name        string    `json:"name"`
+		Description string    `json:"description"`
+		CreatedAt   time.Time `json:"created_at,omitempty"`
+		UpdatedAt   time.Time `json:"updated_at,omitempty"`
+	}
+
+	type RequestProduct struct {
+		Name       string `json:"name"`
+		Price      int    `json:"price"`
+		Stock      int    `json:"stock"`
+		CategoryID int    `json:"category_id"`
+	}
+
+	type ResponseProductWithCategories struct {
+		ID           int       `json:"id"`
+		Name         string    `json:"name"`
+		Price        int       `json:"price"`
+		Stock        int       `json:"stock"`
+		CategoryID   int       `json:"category_id,omitempty"`
+		CategoryName string    `json:"category_name"`
+		CreatedAt    time.Time `json:"created_at,omitempty"`
+		UpdatedAt    time.Time `json:"updated_at,omitempty"`
+	}
+
+	type Transaction struct {
+		ID          int    `json:"id"`
+		TotalAmount int    `json:"total_amount"`
+		CreatedAt   string `json:"created_at,omitempty"`
+		UpdatedAt   string `json:"updated_at,omitempty"`
+	}
+
+	type Checkout struct {
+		Checkouts []CheckoutRequest `json:"checkout"`
+	}
+
+	type CheckoutRequest struct {
+		ProductID int `json:"product_id"`
+		Quantity  int `json:"quantity"`
+	}
+
+	type CheckoutProduct struct {
+		ProductID           int    `json:"product_id"`
+		TransactionDetailID int    `json:"transaction_detail_id"`
+		TransactionID       int    `json:"transaction_id"`
+		Name                string `json:"product_name"`
+		Quantity            int    `json:"quantity"`
+		Subtotal            int    `json:"subtotal"`
+		CategoryID          int    `json:"category_id"`
+		CategoryName        string `json:"category_name"`
+	}
+
+	type CheckoutResponse struct {
+		Transaction      Transaction       `json:"transaction"`
+		CheckoutProducts []CheckoutProduct `json:"transaction_details"`
+	}
+
+	type ReportTransaction struct {
+		TotalRevenue      int64             `json:"total_revenue"`
+		TotalTransactions int               `json:"total_transactions"`
+		MostSoldProduct   []MostSoldProduct `json:"most_sold_product"`
+	}
+
+	type MostSoldProduct struct {
+		Name      string `json:"name"`
+		ProductID int    `json:"id,omitempty"`
+		QtySold   int    `json:"quantity_sold"`
+	}
+
+	type AuthRequest struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+
+
+	type AuthResponse struct {
+		Token string `json:"token"`
+		User  struct {
+			ID    uint   `json:"id"`
+			Email string `json:"email"`
+			Roles string `json:"roles"`
+		} `json:"user"`
+	}
+- API berikut memerlukan Authorization dengan JWT Token dan header X-API-Key=your-secret-api-key-here
+	- POST /api/categories
+	- PUT /api/categories/{id}
+	- GET /api/categories/{id}
+	- DELETE /api/categories/{id}
+	- POST /api/products
+	- PUT /api/products/{id}
+	- GET /api/products/{id}
+	- DELETE /api/products/{id}
+	- POST /api/transactions/checkout
+	- GET /api/reports/hari-ini
+	- GET /api/reports?start_date=2026-02-04&end_date=2026-02-05
+- Untuk style tampilan aplikasi kasir ini:
+	- Silakan buat dengan tampilan yang sederhana, user friendly, modern, dan responsif.
+	- Serta support mode gelap (dark mode) dan mode terang (light mode).
+	- Gunakan warna-warna yang nyaman di mata.
+	- Gunakan font yang mudah dibaca.
+	- Pastikan navigasi aplikasi mudah dipahami oleh pengguna.
+	- Gunakan ikon-ikon yang relevan untuk memperjelas fungsi tombol atau menu.
+	- Pastikan aplikasi dapat diakses dengan baik di berbagai perangkat, termasuk desktop, tablet, dan smartphone.
+	- Berikan landing page atau halaman utama yang menarik dan informatif dan login page yang sederhana.
+	- Layout halaman harus terstruktur dengan baik, dengan penggunaan ruang putih yang cukup untuk menghindari kesan penuh sesak.
+	- Mengacu kepada e-commerce atau aplikasi kasir populer sebagai referensi desain.
+	- Munculkan error message yang jelas dan informatif saat terjadi kesalahan pada input atau proses atau mendapatkan http status 400 ke atas dari API.
+	- Sertakan dashboard yang menampilkan ringkasan informasi penting, seperti total penjualan hari ini, produk terlaris, dan kategori produk.
+	- Gunakan animasi atau transisi yang halus untuk meningkatkan pengalaman pengguna.
+	- Pastikan aplikasi memiliki waktu muat yang cepat dan responsif terhadap interaksi pengguna.
+	- Sertakan fitur pencarian untuk memudahkan pengguna menemukan produk atau kategori tertentu.
+	- Gunakan tabel atau daftar yang terstruktur dengan baik untuk menampilkan data produk, kategori, dan transaksi.
+	- Berikan notifikasi atau pesan konfirmasi saat pengguna melakukan tindakan penting, seperti menyimpan data atau menghapus item.
+	- Pastikan formulir input mudah digunakan dengan label yang jelas dan validasi yang tepat.
+	- Sertakan fitur filter dan pengurutan untuk membantu pengguna mengelola data dengan lebih efisien.
+	- Gunakan warna-warna yang konsisten di seluruh aplikasi untuk menciptakan identitas visual yang kuat.
+	- Pastikan aplikasi mengikuti prinsip desain inklusif agar dapat digunakan oleh semua orang, termasuk mereka dengan kebutuhan khusus.
